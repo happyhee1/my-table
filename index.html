@@ -53,7 +53,7 @@
   .sum-val{margin-top:3px;font-size:19px;font-weight:800;color:#71391E;letter-spacing:-.035em;font-variant-numeric:tabular-nums;white-space:nowrap}
   .sum-val .u{font-size:11.5px;font-weight:700;margin-left:1px;color:#8A4A28}
   .sum-sep{border:0;border-top:1px dashed #E7C2A6;margin:11px 0 0}
-  .sum-grid.second{margin-top:9px}
+  .sum-grid.second{margin-top:9px;grid-template-columns:minmax(0,1fr)}
   .sum-grid.second .sum-val{font-size:17px;color:#8A4A28}
   @media (max-width:420px){
     .sum-cell .lb{font-size:10.5px}
@@ -171,6 +171,10 @@
   .led-title{font-size:13.5px;font-weight:700;letter-spacing:-.02em;line-height:1.35;word-break:keep-all}
   .led-sub{margin-top:3px;font-size:11px;font-weight:600;color:#B0A093}
   .led-amt{flex:none;font-size:14px;font-weight:800;color:#71391E;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  .led-monthbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-2px 0 10px}
+  .led-nav{width:34px;height:34px;flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:11px;border:1px solid #EDE0D3;background:#fff;color:#8A7568;font-size:15px;font-weight:800;line-height:1;cursor:pointer;box-shadow:0 1px 2px rgba(120,80,50,.05)}
+  .led-nav:active{background:#FBF3EA}
+  .led-month{flex:1;text-align:center;font-size:15px;font-weight:800;color:#71391E;letter-spacing:-.02em}
 
   /* ── summary tab ── */
   .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
@@ -307,6 +311,15 @@
   /* ───────── helpers ───────── */
   function pad2(n) { return String(n).padStart(2, '0'); }
   function ymd(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function monthKey(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1); }
+  function addMonths(mk, n) {
+    var p = String(mk || monthKey(new Date())).split('-');
+    return monthKey(new Date(Number(p[0]), Number(p[1]) - 1 + n, 1));
+  }
+  function monthLabel(mk) {
+    var p = String(mk).split('-');
+    return p[0] + '년 ' + Number(p[1]) + '월';
+  }
   function addDays(d, n) { var x = new Date(d); x.setDate(x.getDate() + n); return x; }
   function startOfWeek(d) {
     var x = new Date(d || new Date());
@@ -419,7 +432,7 @@
   }
 
   /* ───────── state ───────── */
-  var state, tab = 'meals', catFilter = '전체', favOnly = false, search = '', firstRun = false;
+  var state, tab = 'meals', catFilter = '전체', favOnly = false, search = '', firstRun = false, ledgerMonth = null;
 
   function normalize(raw) {
     var s = raw && typeof raw === 'object' ? raw : {};
@@ -586,7 +599,7 @@
     var wm = state.meals.filter(function (m) { return daySet.indexOf(m.date) >= 0; });
     var doneMeals = wm.filter(function (m) { return m.done; });
     var owned = state.items.filter(function (i) { return i.status !== 'used'; });
-    /* 상비품(쌀·김·소금 등)은 개수·식대 계산에서 빼요 */
+    /* 상비품(쌀·김·소금 등)은 개수 집계에서 빼요 */
     var used = state.items.filter(function (i) { return i.status === 'used' && !i.staple; });
     var staples = state.items.filter(function (i) { return !!i.staple; });
     /* 이번 달 식비 — 달이 바뀌면 자동으로 0원부터 다시 쌓여요 */
@@ -595,8 +608,6 @@
     var paid = sumOf(state.ledger, function (l) { return (Number(l.amount) || 0) - (Number(l.discount) || 0); });
     var monthPaid = sumOf(monthLedger, function (l) { return (Number(l.amount) || 0) - (Number(l.discount) || 0); });
     var total = sumOf(state.items, function (i) { return i.price; });
-    var usedCost = sumOf(used, function (i) { return i.price; });
-    var perMeal = doneMeals.length ? Math.round(usedCost / doneMeals.length) : 0;
     return {
       days: days,
       weekMeals: wm.length,
@@ -607,8 +618,6 @@
       monthCount: monthLedger.length,
       paid: paid,
       total: total,
-      usedCost: usedCost,
-      perMeal: perMeal,
       ownedCount: owned.length,
       usedCount: used.length,
       stapleCount: staples.length,
@@ -641,8 +650,6 @@
       '<hr class="sum-sep" />' +
       '<div class="sum-grid second">' +
         cell('남은 재고 가치', m.remainValue) +
-        cell('소진비용', m.usedCost) +
-        cell('끼니당 식대 (소진 ' + m.doneMeals + '끼)', m.perMeal) +
       '</div>';
   }
 
@@ -750,7 +757,7 @@
       '<button type="button" class="star' + (i.fav ? ' on' : '') + '" data-act="item:fav" data-id="' + i.id + '" aria-label="즐겨찾기" aria-pressed="' + !!i.fav + '">' + ICON.star + '</button>' +
       '<div class="item-main">' +
         '<div class="item-name">' + esc(i.name) + '</div>' +
-        '<div class="item-meta">' + (i.qty ? esc(i.qty) + ' · ' : '') + priceText(i.price) +
+        '<div class="item-meta">' + (i.qty ? esc(i.qty) : '') +
           '<span class="tag">' + esc(i.cat) + '</span>' +
           (i.location ? '<span class="tag">' + esc(i.location) + '</span>' : '') +
           (i.expiry ? '<span class="tag">유통 ' + shortDate(i.expiry) + '</span>' : '') +
@@ -823,18 +830,30 @@
   }
 
   /* ── 가계부 ── */
+  function ledgerCurMonth() { return ledgerMonth || monthKey(new Date()); }
+  function shiftLedgerMonth(n) {
+    ledgerMonth = addMonths(ledgerCurMonth(), n);
+    render();
+  }
   function viewLedger() {
     var now = new Date();
-    var thisMonth = ymd(now).slice(0, 7);
-    var wk = weekDays().map(ymd);
-    var monthSum = sumOf(state.ledger.filter(function (l) { return String(l.date).slice(0, 7) === thisMonth; }), function (l) { return (l.amount || 0) - (l.discount || 0); });
-    var weekSum = sumOf(state.ledger.filter(function (l) { return wk.indexOf(l.date) >= 0; }), function (l) { return (l.amount || 0) - (l.discount || 0); });
+    var thisMonth = monthKey(now);
+    var cur = ledgerCurMonth();
+    function paidOf(l) { return (Number(l.amount) || 0) - (Number(l.discount) || 0); }
+    var rows = state.ledger.filter(function (l) { return String(l.date || ymd(now)).slice(0, 7) === cur; });
+    var monthSum = sumOf(rows, paidOf);
+    var defaultDate = cur === thisMonth ? ymd(now) : cur + '-01';
 
     var h = '<section class="card">' +
-      '<div class="led-sum">' + Number(thisMonth.slice(5, 7)) + '월 식비 <b>' + nf(monthSum) + '원</b><span style="color:#DCCBBB">·</span>이번 주 <b>' + nf(weekSum) + '원</b></div>' +
+      '<div class="led-monthbar">' +
+        '<button type="button" class="led-nav" data-act="led:month" data-val="prev" aria-label="이전 달">&lt;</button>' +
+        '<div class="led-month">' + monthLabel(cur) + '</div>' +
+        '<button type="button" class="led-nav" data-act="led:month" data-val="next" aria-label="다음 달">&gt;</button>' +
+      '</div>' +
+      '<div class="led-sum">' + Number(cur.slice(5, 7)) + '월 지출 <b>' + nf(monthSum) + '원</b><span style="color:#DCCBBB">·</span>' + rows.length + '건</div>' +
       '<form class="inline-form" data-form="ledger" autocomplete="off">' +
         '<div class="row2">' +
-          '<input class="input" type="date" name="date" value="' + ymd(now) + '" />' +
+          '<input class="input" type="date" name="date" value="' + defaultDate + '" />' +
           '<input class="input" name="amount" inputmode="numeric" placeholder="금액" required />' +
         '</div>' +
         '<div class="row2" style="grid-template-columns:1fr 92px">' +
@@ -845,29 +864,28 @@
       '</form>' +
     '</section>';
 
-    if (!state.ledger.length) {
-      h += '<div class="empty">아직 기록이 없어요. 결제한 내역을 위에서 추가해 보세요.</div>';
+    if (!rows.length) {
+      h += '<div class="empty">' + monthLabel(cur) + '에는 기록이 없어요. 결제한 내역을 위에서 추가해 보세요.</div>';
       return h;
     }
 
     var byDate = {};
-    state.ledger.forEach(function (l) {
+    rows.forEach(function (l) {
       var d = l.date || ymd(new Date());
       (byDate[d] = byDate[d] || []).push(l);
     });
     h += Object.keys(byDate).sort().reverse().map(function (d) {
-      var rows = byDate[d];
-      var daySum = sumOf(rows, function (l) { return (l.amount || 0) - (l.discount || 0); });
+      var dayRows = byDate[d];
+      var daySum = sumOf(dayRows, paidOf);
       var dt = new Date(d + 'T00:00:00');
       return '<div class="led-group">' +
         '<div class="led-date">' + fmtMD(dt) + ' ' + DOW[dt.getDay()] + ' · ' + nf(daySum) + '원</div>' +
-        rows.map(function (l) {
-          var paid = (Number(l.amount) || 0) - (Number(l.discount) || 0);
+        dayRows.map(function (l) {
           return '<div class="led-row">' +
             '<div class="led-main"><div class="led-title">' + esc(l.title) + '</div>' +
               '<div class="led-sub">' + (l.auto ? '재고에서 자동 기록' : '직접 추가') +
                 (l.discount ? ' · 할인 ' + nf(l.discount) + '원' : '') + '</div></div>' +
-            '<div class="led-amt">' + nf(paid) + '원</div>' +
+            '<div class="led-amt">' + nf(paidOf(l)) + '원</div>' +
             '<button type="button" class="icon-btn" data-act="led:del" data-id="' + l.id + '" aria-label="삭제">' + ICON.trash + '</button>' +
           '</div>';
         }).join('') +
@@ -881,12 +899,10 @@
     var m = metrics();
     var h = '<div class="stat-grid">' +
       stat('총 구매비용', m.total) +
-      stat('소진비용', m.usedCost, '상비품 제외') +
       stat('남은 재고 가치', m.remainValue, '상비품 제외') +
-      stat('끼니당 식대', m.perMeal, '소진 ' + m.doneMeals + '끼 기준') +
     '</div>';
 
-    h += '<p class="note" style="margin:0 4px">쌀·김·소금·커피 같은 상비품은 개수와 소진 단가 계산에서 빼고, 결제 금액만 가계부·총 구매비용에 넣어요. 상비품은 재고 화면에서 <b>보유 중 / 떨어짐</b> 한 번으로 관리하면 돼요.</p>';
+    h += '<p class="note" style="margin:0 4px">쌀·김·소금·커피 같은 상비품은 개수 집계에서 빼고, 결제 금액은 가계부·총 구매비용에 넣어요. 상비품은 재고 화면에서 <b>보유 중 / 떨어짐</b> 한 번으로 관리하면 돼요.</p>';
 
     var catSum = CATS.map(function (c) {
       return { cat: c, v: sumOf(state.items.filter(function (i) { return i.cat === c; }), function (i) { return i.price; }) };
@@ -1070,7 +1086,7 @@
           '<button type="button" data-val="owned" class="' + (status === 'owned' ? 'on' : '') + '">보유 중</button>' +
           '<button type="button" data-val="used" class="' + (status === 'used' ? 'on' : '') + '">소진</button>' +
         '</div><input type="hidden" name="status" value="' + status + '" /></div>' +
-      '<label class="checkline"><input type="checkbox" name="staple"' + (it && it.staple ? ' checked' : '') + ' /> 상비품 (개수·식대 계산 제외)</label>' +
+      '<label class="checkline"><input type="checkbox" name="staple"' + (it && it.staple ? ' checked' : '') + ' /> 상비품 (개수 집계에서 제외)</label>' +
       '<label class="checkline"><input type="checkbox" name="fav"' + (it && it.fav ? ' checked' : '') + ' /> 즐겨찾기</label>' +
       (!it ? '<label class="checkline"><input type="checkbox" name="ledger" checked /> 가계부에도 오늘 결제로 기록</label>' : '') +
       (it ? '<button type="button" class="btn danger" data-act="item:del" data-id="' + it.id + '">이 재료 삭제</button>' : '');
@@ -1390,11 +1406,13 @@
           added++; total += amount;
         });
         if (!added) { toast('품목을 확인해 주세요'); return; }
+        var logged = false;
         if (fd.get('ledger') === 'on' && total > 0) {
           state.ledger.push({ id: uid(), date: ymd(new Date()), title: '영수증 · ' + added + '종', amount: total, discount: 0, auto: true });
+          logged = true;
         }
         save(); close(); render();
-        toast(added + '종(' + nf(total) + '원)을 냉장고에 담았어요');
+        toast(added + '종(' + nf(total) + '원)을 냉장고에 담았어요' + (logged ? ' · 가계부에도 ' + nf(total) + '원 기록' : ''));
       }
     });
 
@@ -1551,6 +1569,7 @@
 
     switch (act) {
       case 'tab':
+        if (a.dataset.val === 'ledger' && tab !== 'ledger') ledgerMonth = null;
         tab = a.dataset.val;
         window.scrollTo(0, 0);
         render();
@@ -1691,6 +1710,10 @@
         });
         break;
 
+      case 'led:month':
+        shiftLedgerMonth(a.dataset.val === 'next' ? 1 : -1);
+        break;
+
       case 'auth':
         openAuthSheet();
         break;
@@ -1732,14 +1755,16 @@
       var title = String(fd.get('title') || '').trim();
       var amount = num(fd.get('amount'));
       if (!title || !amount) { toast('어디서 무엇을 샀는지와 금액을 적어 주세요'); return; }
+      var entryDate = String(fd.get('date') || '').trim() || ymd(new Date());
       state.ledger.push({
         id: uid(),
-        date: String(fd.get('date') || ymd(new Date())),
+        date: entryDate,
         title: title,
         amount: amount,
         discount: num(fd.get('discount')),
         auto: false
       });
+      ledgerMonth = entryDate.slice(0, 7);
       save(); render(); toast('가계부에 기록했어요');
     }
   });
@@ -1773,6 +1798,30 @@
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') closeSheets();
   });
+
+  /* 가계부 달 넘기기 — 모바일 좌우 스와이프 */
+  (function () {
+    var sx = 0, sy = 0, tracking = false;
+    document.addEventListener('touchstart', function (e) {
+      tracking = false;
+      if (tab !== 'ledger' || !e.touches || e.touches.length !== 1) return;
+      var el = e.target;
+      if (!el || !el.closest || !el.closest('#view')) return;
+      if (el.closest('input, select, textarea')) return;
+      tracking = true;
+      sx = e.touches[0].clientX;
+      sy = e.touches[0].clientY;
+    }, { passive: true });
+    document.addEventListener('touchend', function (e) {
+      if (!tracking) return;
+      tracking = false;
+      var t = e.changedTouches && e.changedTouches[0];
+      if (!t) return;
+      var dx = t.clientX - sx, dy = t.clientY - sy;
+      if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+      shiftLedgerMonth(dx < 0 ? 1 : -1);
+    }, { passive: true });
+  })();
 
   /* ───────── boot ───────── */
   state = load();
