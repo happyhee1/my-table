@@ -120,7 +120,7 @@
   .chip.fav.active{background:#DCA83E;border-color:#DCA83E;color:#fff}
   .fridge-sum{margin-top:11px;padding-top:11px;border-top:1px solid #F7EEE6;font-size:11.5px;font-weight:600;color:#A69384;letter-spacing:-.01em}
   .fridge-sum b{color:#7A5F4C;font-weight:800}
-  .stock-gauge{margin-top:10px;padding:11px 12px 10px;background:#FAF4EE;border:1px solid #F2E4D7;border-radius:14px}
+  .stock-gauge{margin-top:10px;padding:10px 12px 9px;background:rgba(255,255,255,.58);border:1px solid rgba(255,255,255,.72);border-radius:14px}
   .sg-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}
   .sg-status{font-size:12.5px;font-weight:800;letter-spacing:-.015em;display:inline-flex;align-items:center;gap:5px}
   .sg-status.low{color:#C0553F}
@@ -690,6 +690,18 @@
   function renderSummary() {
     var m = metrics();
     var left = Math.max(0, m.weekMeals - m.doneMeals);
+    var rv = m.remainValue || 0;
+    var tv = m.totalValue || 0;
+    var pctMax = 100000;
+    var barPct = Math.max(2, Math.min(100, Math.round((rv / pctMax) * 100)));
+    var sgCls = rv < 25000 ? 'low' : (rv < 50000 ? 'mid' : 'ok');
+    var sgText = rv < 25000 ? '🚨 곧 장보기 필요' : (rv < 50000 ? '🛒 슬슬 채울 타이밍' : '🌿 아직 여유 있어요');
+    var remainRatio = tv > 0 ? Math.round((rv / tv) * 100) : 0;
+    var sgSub = rv < 25000
+      ? '2.5만 원 아래 · 이번 주 안에 장보기 추천'
+      : (rv < 50000
+        ? '5만 원 아래 · 컬리 4만 원 무배 맞추기 좋은 시점'
+        : (tv > 0 ? '등록 식재료 대비 ' + remainRatio + '% 남음 (상비품 제외)' : '상비품 제외 보유 식재료 기준'));
     document.getElementById('summary').innerHTML =
       '<div class="sum-top">' +
         '<span class="sum-chip">🍳 이번 주 남은 끼니 ' + left + '끼</span>' +
@@ -703,6 +715,18 @@
       '<hr class="sum-sep" />' +
       '<div class="sum-grid second">' +
         cell('남은 재고 가치', m.remainValue) +
+      '</div>' +
+      '<div class="stock-gauge">' +
+        '<div class="sg-top">' +
+          '<span class="sg-status ' + sgCls + '">' + sgText + '</span>' +
+          '<span class="sg-val">' + nf(rv) + '원</span>' +
+        '</div>' +
+        '<div class="sg-track" role="progressbar" aria-valuenow="' + rv + '" aria-valuemin="0" aria-valuemax="' + pctMax + '" aria-label="남은 재고 가치">' +
+          '<div class="sg-fill ' + sgCls + '" style="width:' + barPct + '%"></div>' +
+          '<span class="sg-dot ' + sgCls + '" style="left:' + barPct + '%"></span>' +
+        '</div>' +
+        '<div class="sg-marks"><span>0 · 장보기</span><span><b>2.5만</b></span><span><b>5만</b> · 여유</span><span>10만+</span></div>' +
+        '<div class="sg-sub">' + esc(sgSub) + '</div>' +
       '</div>';
   }
 
@@ -941,35 +965,10 @@
         return '<button type="button" class="chip' + (catFilter === c && !favOnly ? ' active' : '') + '" data-act="cat" data-val="' + c + '">' + c + ' ' + counts[c] + '</button>';
       }).join('');
 
-    var rv = m.remainValue || 0;
-    var tv = m.totalValue || 0;
-    var pctMax = 100000;
-    var barPct = Math.max(2, Math.min(100, Math.round((rv / pctMax) * 100)));
-    var sgCls = rv < 25000 ? 'low' : (rv < 50000 ? 'mid' : 'ok');
-    var sgText = rv < 25000 ? '🚨 곧 장보기 필요해요' : (rv < 50000 ? '🛒 슬슬 채울 타이밍' : '🌿 아직 여유 있어요');
-    var remainRatio = tv > 0 ? Math.round((rv / tv) * 100) : 0;
-    var sgSub = rv < 25000
-      ? '남은 식재료가 2.5만 원 아래예요 · 이번 주 안에 장보기 추천'
-      : (rv < 50000
-        ? '5만 원 아래로 내려왔어요 · 컬리 4만 원 무배 맞추기 좋은 시점'
-        : (tv > 0 ? '등록 식재료 대비 ' + remainRatio + '% 남아 있어요 (상비품 제외)' : '상비품 제외 보유 식재료 기준'));
-
     return '<section class="card">' +
         '<div class="search-wrap">' + ICON.search +
           '<input type="text" data-search autocomplete="off" placeholder="재료 이름으로 찾기" value="' + esc(search) + '" /></div>' +
         '<div class="chips">' + chips + '</div>' +
-        '<div class="stock-gauge">' +
-          '<div class="sg-top">' +
-            '<span class="sg-status ' + sgCls + '">' + sgText + '</span>' +
-            '<span class="sg-val">' + nf(rv) + '원</span>' +
-          '</div>' +
-          '<div class="sg-track" role="progressbar" aria-valuenow="' + rv + '" aria-valuemin="0" aria-valuemax="' + pctMax + '" aria-label="남은 재고 가치">' +
-            '<div class="sg-fill ' + sgCls + '" style="width:' + barPct + '%"></div>' +
-            '<span class="sg-dot ' + sgCls + '" style="left:' + barPct + '%"></span>' +
-          '</div>' +
-          '<div class="sg-marks"><span>0 · 장보기</span><span><b>2.5만</b></span><span><b>5만</b> · 여유</span><span>10만+</span></div>' +
-          '<div class="sg-sub">' + esc(sgSub) + '</div>' +
-        '</div>' +
         '<div class="fridge-sum">전체 ' + state.items.length + '개 · 보유 중 <b>' + m.ownedCount + '</b> · 소진 <b>' + m.usedCount +
           '</b> · 상비 <b>' + m.stapleCount + '</b></div>' +
       '</section>' +
@@ -2079,7 +2078,7 @@
   })();
 
   /* ───────── boot & auto-update ───────── */
-  var APP_VER = '20270101-0745';
+  var APP_VER = '20270101-0748';
   var _updBusy = false;
   function checkAppUpdate() {
     if (_updBusy) return;
