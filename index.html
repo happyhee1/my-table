@@ -220,6 +220,9 @@
   .dm-headrow .section-title{margin:0}
   .dm-refresh{border:1px solid #EFE0D3;background:#fff;color:#8A7568;border-radius:999px;padding:5px 10px;font-size:11.5px;font-weight:700;cursor:pointer;font-family:inherit}
   .dm-refresh:active{background:#FBF3EA}
+  .dm-actions{display:flex;gap:8px;align-items:stretch}
+  .dm-actions .btn{flex:1;min-width:0;padding-left:10px;padding-right:10px;font-size:13px;text-align:center;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+  .dm-src{font-size:11px;font-weight:700;color:#9A7F6E;margin-bottom:6px;display:flex;align-items:center;gap:4px}
   .dm-foot{margin:2px 4px 0;font-size:11.5px;font-weight:600;color:#A69384;text-align:center;line-height:1.5;word-break:keep-all}
 
   /* ── sheet / modal ── */
@@ -875,7 +878,12 @@
           (toBuy.length ? '<br /><b>더 사면 좋은 것</b> ' + esc(toBuy.join(' · ')) : '') +
           (missing.length ? '<span class="dm-miss">재고에 안 보이는 것: ' + esc(missing.join(', ')) + '</span>' : '') +
         '</div>' +
-        '<button type="button" class="btn" data-act="dmenu:pick" data-idx="' + idx + '">이걸로 할래 · 레시피 요청 복사</button>' +
+        (m.source_url
+          ? '<div class="dm-actions">' +
+              '<a class="btn ghost" href="' + esc(m.source_url) + '" target="_blank" rel="noopener noreferrer">' + esc(m.source_label || '원본 레시피') + ' ↗</a>' +
+              '<button type="button" class="btn" data-act="dmenu:pick" data-idx="' + idx + '">레시피 요청 복사</button>' +
+            '</div>'
+          : '<button type="button" class="btn" data-act="dmenu:pick" data-idx="' + idx + '">이걸로 할래 · 레시피 요청 복사</button>') +
       '</section>';
     });
 
