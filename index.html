@@ -248,6 +248,8 @@
   .dm-headrow .section-title{margin:0;font-size:15px;font-weight:800;color:#191F28}
   .dm-refresh{border:0;background:#FFFFFF;color:#333D4B;border-radius:999px;padding:7px 13px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;box-shadow:0 1px 6px rgba(0,0,0,.06)}
   .dm-refresh:active{background:#E5E8EB}
+  .dm-refresh:disabled{opacity:.55;cursor:default}
+  .dm-reset-live{border:0;background:none;padding:2px 4px;font-size:11.5px;font-weight:700;color:#8B95A1;text-decoration:underline;text-underline-offset:2px;cursor:pointer;font-family:inherit}
   .dm-actions{display:flex;gap:8px;align-items:stretch}
   .dm-actions .btn{flex:1;min-width:0;padding:13px 10px;font-size:13.5px;text-align:center;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
   .dm-star{flex:none;width:32px;height:32px;border-radius:10px;border:0;background:#F2F4F6;color:#B0B8C1;display:grid;place-items:center;cursor:pointer;padding:0;transition:background .15s ease,color .15s ease,transform .1s ease}
@@ -337,6 +339,8 @@
   var DIRTY_KEY = 'sohee_table_dirty_v2';
   var SUPABASE_URL = 'https://ytuzltrgnwlwqcgdxesz.supabase.co';
   var SUPABASE_KEY = 'sb_publishable_NQCxBsMq2sOJoANUkq4WpA_KE6QO7vl';
+  var REROLL_URL = SUPABASE_URL + '/functions/v1/menu-reroll';
+  var LIVE_MENU_KEY = 'sohee_dmenu_live_v1';
   var sb = (window.supabase && window.supabase.createClient)
     ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
     : null;
@@ -798,8 +802,38 @@
   };
   var dailyMenu = DEFAULT_DAILY_MENU;
   var menuSetIdx = 0;
+  /* 실시간 AI(menu-reroll)가 뽑아 온 레시피 묶음 { date, createdAt, menus, seenTitles } */
+  var liveMenu = null;
+  var rerollBusy = false;
+
+  function loadLiveMenu() {
+    try {
+      var raw = localStorage.getItem(LIVE_MENU_KEY);
+      if (!raw) return null;
+      var d = JSON.parse(raw);
+      if (d && Array.isArray(d.menus) && d.menus.length) {
+        liveMenu = d;
+        return d;
+      }
+    } catch (e) { /* 깨진 저장값은 무시 */ }
+    return null;
+  }
+  function saveLiveMenu() {
+    try {
+      if (liveMenu) localStorage.setItem(LIVE_MENU_KEY, JSON.stringify(liveMenu));
+      else localStorage.removeItem(LIVE_MENU_KEY);
+    } catch (e) { /* 저장공간 부족 시 현재 화면은 유지 */ }
+  }
+  function clearLiveMenu() {
+    liveMenu = null;
+    saveLiveMenu();
+  }
+  function liveMenuActive() {
+    return !!(liveMenu && Array.isArray(liveMenu.menus) && liveMenu.menus.length);
+  }
 
   function allMenuList() {
+    if (liveMenuActive()) return liveMenu.menus;
     if (dailyMenu && Array.isArray(dailyMenu.sets) && dailyMenu.sets.length) {
       var flat = [];
       var seen = {};
@@ -862,6 +896,10 @@
         if (d && (Array.isArray(d.sets) && d.sets.length || Array.isArray(d.menus) && d.menus.length)) {
           var prevSig = dailyMenu ? JSON.stringify(dailyMenu.updatedAt || dailyMenu.date) + ':' + allMenuList().map(function (x) { return x.title; }).join('|') : '';
           dailyMenu = d;
+          /* daily-menu.json이 더 새로운 날짜로 바뀌면 어제 실시간으로 뽑아 둔 목록은 기본 추천으로 되돌려요 */
+          if (liveMenu && liveMenu.date && d.date && String(d.date) > String(liveMenu.date)) {
+            clearLiveMenu();
+          }
           var newSig = JSON.stringify(d.updatedAt || d.date) + ':' + allMenuList().map(function (x) { return x.title; }).join('|');
           if (manualRefresh) {
             if (newSig !== prevSig) {
@@ -877,6 +915,128 @@
       .catch(function () {
         if (manualRefresh) toast('새 메뉴를 불러오지 못했어요');
       });
+  }
+
+  /* ── 실시간 AI 레시피 (Supabase Edge Function `menu-reroll`) ── */
+  function callMenuReroll(payload, token) {
+    return fetch(REROLL_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + token,
+        'apikey': SUPABASE_KEY
+      },
+      body: JSON.stringify(payload)
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        if (!res.ok) {
+          var err = new Error((data && data.message) || 'AI 레시피를 뽑지 못했어요. 잠시 후 다시 시도해 주세요.');
+          err.status = res.status;
+          err.code = data && data.error;
+          throw err;
+        }
+        return data;
+      });
+    });
+  }
+
+  /* 지금 앱 상태로 요청 본문 만들기 — 재고(소진 제외) + 이미 보여준/저장한 제목 */
+  function rerollPayload() {
+    var excl = dailyMenu.excluded_names || [];
+    var inv = state.items.filter(function (i) {
+      return i && i.status !== 'used' && i.name && excl.indexOf(i.name) < 0;
+    }).map(function (i) {
+      return {
+        name: String(i.name),
+        cat: i.cat || '',
+        location: i.location || '',
+        expiry: i.expiry || '',
+        memo: i.memo || '',
+        staple: !!i.staple
+      };
+    }).slice(0, 60);
+
+    var ex = [];
+    var seen = {};
+    function addEx(t) {
+      var s = String(t || '').trim();
+      if (!s) return;
+      var k = s.replace(/\s+/g, '').toLowerCase();
+      if (seen[k]) return;
+      seen[k] = true;
+      ex.push(s);
+    }
+    allMenuList().forEach(function (m) { if (m) addEx(m.title); });
+    (state.savedMenus || []).forEach(function (m) { if (m) addEx(m.title); });
+    if (liveMenu && Array.isArray(liveMenu.seenTitles)) liveMenu.seenTitles.forEach(addEx);
+    return { inventory: inv, excludeTitles: ex.slice(0, 60), dietMode: true, count: 6 };
+  }
+
+  function applyLiveMenus(menus) {
+    var today = ymd(new Date());
+    var baseDate = dailyMenu && dailyMenu.date ? String(dailyMenu.date) : today;
+    var seenTitles = [];
+    var seen = {};
+    function pushSeen(t) {
+      var k = String(t || '').replace(/\s+/g, '').toLowerCase();
+      if (!k || seen[k]) return;
+      seen[k] = true;
+      seenTitles.push(String(t));
+    }
+    if (liveMenu && Array.isArray(liveMenu.seenTitles)) liveMenu.seenTitles.forEach(pushSeen);
+    allMenuList().forEach(function (m) { if (m) pushSeen(m.title); });
+    menus.forEach(function (m) { if (m) pushSeen(m.title); });
+    liveMenu = {
+      date: baseDate,
+      createdAt: new Date().toISOString(),
+      menus: menus,
+      seenTitles: seenTitles.slice(-80)
+    };
+    saveLiveMenu();
+  }
+
+  function rerollMenus() {
+    if (rerollBusy) return;
+    rerollBusy = true;
+    render();
+    var payload = rerollPayload();
+    visionToken().then(function (token) {
+      if (!token) {
+        var e = new Error('login_required');
+        e.code = 'login_required';
+        e.status = 401;
+        throw e;
+      }
+      return callMenuReroll(payload, token).catch(function (err) {
+        if (!err || err.status !== 401 || !sb || !sb.auth || !sb.auth.refreshSession) throw err;
+        return sb.auth.refreshSession().then(function (r) {
+          var s = r && r.data ? r.data.session : null;
+          if (!s) throw err;
+          authSession = s;
+          return callMenuReroll(payload, s.access_token);
+        });
+      });
+    }).then(function (data) {
+      var menus = (data && Array.isArray(data.menus) ? data.menus : []).filter(function (m) { return m && m.title; });
+      if (!menus.length) throw new Error('AI가 새 레시피를 찾지 못했어요. 다시 한 번 눌러 주세요.');
+      applyLiveMenus(menus);
+      menuView = 'all';
+      rerollBusy = false;
+      render();
+      toast('✨ 새 레시피 ' + menus.length + '개 뽑았어요!');
+    }).catch(function (err) {
+      rerollBusy = false;
+      if (err && (err.code === 'login_required' || err.status === 401)) {
+        /* 로그인 전이면 기존처럼 daily-menu.json을 새로 불러오고 로그인 안내 */
+        clearLiveMenu();
+        fetchDailyMenu(false);
+        render();
+        toast('☁️ 로그인하면 실시간 AI로 무한 새로 뽑기 가능해요');
+        return;
+      }
+      render();
+      toast((err && err.message) || 'AI 레시피를 뽑지 못했어요. 잠시 후 다시 시도해 주세요.');
+    });
   }
 
   function urgentItems() {
@@ -964,7 +1124,7 @@
         '<button type="button" class="dm-tab' + (menuView === 'all' ? ' active' : '') + '" data-act="dmenu:view" data-val="all">' + esc(dateTxt) + ' 추천 ' + allMenus.length + '</button>' +
         '<button type="button" class="dm-tab' + (menuView === 'saved' ? ' active' : '') + '" data-act="dmenu:view" data-val="saved">★ 저장 ' + savedMenus.length + '</button>' +
       '</div>' +
-      (menuView === 'all' ? '<button type="button" class="dm-refresh" data-act="dmenu:refresh">↻ 새로 뽑기</button>' : '') +
+      (menuView === 'all' ? '<button type="button" class="dm-refresh" data-act="dmenu:refresh"' + (rerollBusy ? ' disabled' : '') + '>' + (rerollBusy ? 'AI 뽑는 중…' : '↻ 새로 뽑기') + '</button>' : '') +
     '</div>';
 
     if (!list.length) {
@@ -1023,7 +1183,11 @@
       });
     }
 
-    h += '<p class="dm-foot">' + esc(dailyMenu.note || '매일 오후 5시 30분에 새 메뉴로 업데이트돼요.') + '<br />전부 마음에 안 들면 <b>↻ 새로 뽑기</b>를 눌러 새 레시피를 받아 보세요!</p>';
+    if (liveMenuActive()) {
+      h += '<p class="dm-foot">✨ 실시간 AI가 냉장고 재고로 뽑은 레시피예요 · 마음에 들면 ☆로 저장해 두세요!<br /><button type="button" class="dm-reset-live" data-act="dmenu:resetLive">오늘의 기본 추천으로 되돌리기</button></p>';
+    } else {
+      h += '<p class="dm-foot">' + esc(dailyMenu.note || '매일 오후 5시 30분에 새 메뉴로 업데이트돼요.') + '<br />전부 마음에 안 들면 <b>↻ 새로 뽑기</b>를 눌러 새 레시피를 받아 보세요!</p>';
+    }
     return h;
   }
 
@@ -1928,7 +2092,13 @@
       }
 
       case 'dmenu:refresh':
-        fetchDailyMenu(true);
+        rerollMenus();
+        break;
+
+      case 'dmenu:resetLive':
+        clearLiveMenu();
+        render();
+        toast('오늘의 기본 추천으로 되돌렸어요');
         break;
 
       case 'dmenu:used':
@@ -2184,7 +2354,7 @@
   })();
 
   /* ───────── boot & auto-update ───────── */
-  var APP_VER = '20270101-0805';
+  var APP_VER = '20270101-0825';
   var _updBusy = false;
   function checkAppUpdate() {
     if (_updBusy) return;
@@ -2219,6 +2389,7 @@
   });
 
   state = load();
+  loadLiveMenu();
   save(true);
   render();
   fetchDailyMenu(false);
