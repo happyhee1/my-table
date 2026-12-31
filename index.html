@@ -560,11 +560,15 @@
         }
         var dirty = false;
         try { dirty = localStorage.getItem(DIRTY_KEY) === '1'; } catch (e) {}
-        if (dirty) {
+        var remoteCount = res.data.data.items.length;
+        var localCount = (state && Array.isArray(state.items)) ? state.items.length : 0;
+        var localIsSeed = !!(firstRun || localCount <= 20);
+        if (dirty && !(localIsSeed && remoteCount > localCount)) {
           return pushRemote().then(function (ok) {
             if (ok && !silent) toast('오프라인 변경사항을 온라인에 반영했어요');
           });
         }
+        try { localStorage.removeItem(DIRTY_KEY); } catch (e) {}
         state = normalize(res.data.data);
         save(true);
         syncStatus = 'synced';
@@ -828,8 +832,21 @@
 
     (dailyMenu.menus || []).slice(0, 3).forEach(function (m, idx) {
       var meta = [m.time, m.level].filter(Boolean).join(' · ');
+      var aliases = {
+        '계란': ['계란', '등급란', '특란', '달걀'],
+        '우삼겹': ['우삼겹'],
+        '홍게 간장': ['홍게 간장', '홍게간장'],
+        '치킨 스톡': ['치킨 스톡', '치킨스톡'],
+        '스파게티': ['스파게티', '파스타']
+      };
       var missing = (m.ingredients_keywords || []).filter(function (kw) {
-        return !activeNames.some(function (n) { return n.indexOf(kw) >= 0; });
+        var cands = aliases[kw] || [kw];
+        return !activeNames.some(function (n) {
+          var nn = n.replace(/\s+/g, '');
+          return cands.some(function (c) {
+            return n.indexOf(c) >= 0 || nn.indexOf(c.replace(/\s+/g, '')) >= 0;
+          });
+        });
       });
       h += '<section class="card' + (idx === 0 ? ' today' : '') + '">' +
         '<div class="dm-card-top">' +
