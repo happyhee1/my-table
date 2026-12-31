@@ -120,6 +120,25 @@
   .chip.fav.active{background:#DCA83E;border-color:#DCA83E;color:#fff}
   .fridge-sum{margin-top:11px;padding-top:11px;border-top:1px solid #F7EEE6;font-size:11.5px;font-weight:600;color:#A69384;letter-spacing:-.01em}
   .fridge-sum b{color:#7A5F4C;font-weight:800}
+  .stock-gauge{margin-top:10px;padding:11px 12px 10px;background:#FAF4EE;border:1px solid #F2E4D7;border-radius:14px}
+  .sg-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}
+  .sg-status{font-size:12.5px;font-weight:800;letter-spacing:-.015em;display:inline-flex;align-items:center;gap:5px}
+  .sg-status.low{color:#C0553F}
+  .sg-status.mid{color:#C87A2A}
+  .sg-status.ok{color:#3F7A52}
+  .sg-val{font-size:12px;font-weight:800;color:#5A463A;font-variant-numeric:tabular-nums}
+  .sg-track{position:relative;height:12px;border-radius:999px;background:linear-gradient(90deg,#F3B6AA 0%,#F3B6AA 25%,#F7D7A8 25%,#F7D7A8 50%,#BFE0C8 50%,#BFE0C8 100%);overflow:visible}
+  .sg-fill{position:absolute;left:0;top:0;bottom:0;border-radius:999px;opacity:.92;transition:width .3s ease}
+  .sg-fill.low{background:linear-gradient(90deg,#D96853,#C0553F)}
+  .sg-fill.mid{background:linear-gradient(90deg,#E5A14B,#C87A2A)}
+  .sg-fill.ok{background:linear-gradient(90deg,#5BA270,#3F7A52)}
+  .sg-dot{position:absolute;top:50%;width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid #3F7A52;transform:translate(-50%,-50%);box-shadow:0 2px 6px rgba(60,40,25,.25);transition:left .3s ease}
+  .sg-dot.low{border-color:#C0553F}
+  .sg-dot.mid{border-color:#C87A2A}
+  .sg-dot.ok{border-color:#3F7A52}
+  .sg-marks{display:flex;justify-content:space-between;margin-top:6px;font-size:10.5px;font-weight:700;color:#A69384}
+  .sg-marks span b{font-weight:800;color:#7A5F4C}
+  .sg-sub{margin-top:4px;font-size:11px;font-weight:600;color:#8A7568;letter-spacing:-.01em}
   .itemlist{display:flex;flex-direction:column;gap:8px}
   .item-card{display:flex;align-items:center;gap:9px;background:#fff;border:1px solid #F3E8DE;border-radius:16px;padding:11px 12px;box-shadow:0 2px 8px -7px rgba(90,60,40,.5)}
   .item-card.used{background:#FDFAF7;border-color:#F2EBE3}  .item-card.used .item-name{color:#A99A8F}
@@ -654,7 +673,8 @@
       ownedCount: owned.length,
       usedCount: used.length,
       stapleCount: staples.length,
-      remainValue: sumOf(owned.filter(function (i) { return !i.staple; }), function (i) { return i.price; })
+      remainValue: sumOf(owned.filter(function (i) { return !i.staple; }), function (i) { return i.price; }),
+      totalValue: sumOf(state.items.filter(function (i) { return !i.staple; }), function (i) { return i.price; })
     };
   }
 
@@ -921,12 +941,37 @@
         return '<button type="button" class="chip' + (catFilter === c && !favOnly ? ' active' : '') + '" data-act="cat" data-val="' + c + '">' + c + ' ' + counts[c] + '</button>';
       }).join('');
 
+    var rv = m.remainValue || 0;
+    var tv = m.totalValue || 0;
+    var pctMax = 100000;
+    var barPct = Math.max(2, Math.min(100, Math.round((rv / pctMax) * 100)));
+    var sgCls = rv < 25000 ? 'low' : (rv < 50000 ? 'mid' : 'ok');
+    var sgText = rv < 25000 ? '🚨 곧 장보기 필요해요' : (rv < 50000 ? '🛒 슬슬 채울 타이밍' : '🌿 아직 여유 있어요');
+    var remainRatio = tv > 0 ? Math.round((rv / tv) * 100) : 0;
+    var sgSub = rv < 25000
+      ? '남은 식재료가 2.5만 원 아래예요 · 이번 주 안에 장보기 추천'
+      : (rv < 50000
+        ? '5만 원 아래로 내려왔어요 · 컬리 4만 원 무배 맞추기 좋은 시점'
+        : (tv > 0 ? '등록 식재료 대비 ' + remainRatio + '% 남아 있어요 (상비품 제외)' : '상비품 제외 보유 식재료 기준'));
+
     return '<section class="card">' +
         '<div class="search-wrap">' + ICON.search +
           '<input type="text" data-search autocomplete="off" placeholder="재료 이름으로 찾기" value="' + esc(search) + '" /></div>' +
         '<div class="chips">' + chips + '</div>' +
+        '<div class="stock-gauge">' +
+          '<div class="sg-top">' +
+            '<span class="sg-status ' + sgCls + '">' + sgText + '</span>' +
+            '<span class="sg-val">' + nf(rv) + '원</span>' +
+          '</div>' +
+          '<div class="sg-track" role="progressbar" aria-valuenow="' + rv + '" aria-valuemin="0" aria-valuemax="' + pctMax + '" aria-label="남은 재고 가치">' +
+            '<div class="sg-fill ' + sgCls + '" style="width:' + barPct + '%"></div>' +
+            '<span class="sg-dot ' + sgCls + '" style="left:' + barPct + '%"></span>' +
+          '</div>' +
+          '<div class="sg-marks"><span>0 · 장보기</span><span><b>2.5만</b></span><span><b>5만</b> · 여유</span><span>10만+</span></div>' +
+          '<div class="sg-sub">' + esc(sgSub) + '</div>' +
+        '</div>' +
         '<div class="fridge-sum">전체 ' + state.items.length + '개 · 보유 중 <b>' + m.ownedCount + '</b> · 소진 <b>' + m.usedCount +
-          '</b> · 상비 <b>' + m.stapleCount + '</b> · 남은 재고 가치 <b>' + nf(m.remainValue) + '원</b></div>' +
+          '</b> · 상비 <b>' + m.stapleCount + '</b></div>' +
       '</section>' +
       '<div class="itemlist" id="itemList">' + itemListHtml() + '</div>' +
       '<div class="btn-col">' +
@@ -2034,7 +2079,7 @@
   })();
 
   /* ───────── boot & auto-update ───────── */
-  var APP_VER = '20270101-0740';
+  var APP_VER = '20270101-0745';
   var _updBusy = false;
   function checkAppUpdate() {
     if (_updBusy) return;
