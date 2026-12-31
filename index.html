@@ -199,6 +199,29 @@
   .tab.active{color:#C86D44}
   .tab.active .ic{background:#FBEBDF}
 
+  /* ── 오늘의 메뉴 ── */
+  .dm-urgent-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}
+  .dm-urgent-title{font-size:13.5px;font-weight:800;color:#71391E;letter-spacing:-.02em}
+  .dm-urgent-meta{font-size:11.5px;font-weight:700;color:#A69384}
+  .dm-chips{display:flex;flex-wrap:wrap;gap:6px}
+  .dm-chip{border:1px solid #F1D3B6;background:#FDF2E7;color:#9E5422;border-radius:999px;padding:6px 11px;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:4px;cursor:pointer;font-family:inherit}
+  .dm-chip:active{transform:scale(.96);opacity:.85}
+  .dm-chip .tg{font-size:10.5px;font-weight:600;color:#C07A49}
+  .dm-hint{margin:9px 0 0;font-size:11.5px;font-weight:600;color:#A69384;line-height:1.45}
+  .dm-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+  .dm-title{margin:0;font-size:16.5px;font-weight:800;color:#3A2A20;letter-spacing:-.025em;line-height:1.32;word-break:keep-all}
+  .dm-badge{flex:none;padding:4px 9px;border-radius:999px;background:#FBEFE3;border:1px solid #F5E0CE;color:#B4653C;font-size:11px;font-weight:800;white-space:nowrap}
+  .dm-reason{margin:6px 0 5px;font-size:12.5px;font-weight:800;color:#C86D44;letter-spacing:-.01em}
+  .dm-desc{margin:0 0 10px;font-size:13.5px;font-weight:500;color:#6B5446;line-height:1.48;word-break:keep-all}
+  .dm-ing{background:#FAF4EE;border:1px solid #F3E7DC;border-radius:12px;padding:9px 11px;font-size:12px;font-weight:600;color:#8A7568;line-height:1.45;margin-bottom:11px}
+  .dm-ing b{color:#5A463A;font-weight:800}
+  .dm-miss{display:block;margin-top:4px;font-size:11.5px;font-weight:700;color:#C0553F}
+  .dm-headrow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 2px}
+  .dm-headrow .section-title{margin:0}
+  .dm-refresh{border:1px solid #EFE0D3;background:#fff;color:#8A7568;border-radius:999px;padding:5px 10px;font-size:11.5px;font-weight:700;cursor:pointer;font-family:inherit}
+  .dm-refresh:active{background:#FBF3EA}
+  .dm-foot{margin:2px 4px 0;font-size:11.5px;font-weight:600;color:#A69384;text-align:center;line-height:1.5;word-break:keep-all}
+
   /* ── sheet / modal ── */
   .overlay{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;background:rgba(46,30,20,.38);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);animation:fade .16s ease}
   .sheet{width:100%;max-width:480px;max-height:90vh;overflow:auto;background:#FFFDFB;border-radius:24px 24px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px -20px rgba(60,35,20,.6);animation:up .2s cubic-bezier(.22,.7,.3,1)}
@@ -301,7 +324,7 @@
   };
 
   var TABS = [
-    { id: 'meals', label: '주간 식단', icon: ICON.meals },
+    { id: 'meals', label: '오늘의 메뉴', icon: ICON.meals },
     { id: 'fridge', label: '냉장고 재고', icon: ICON.fridge },
     { id: 'shopping', label: '장볼 목록', icon: ICON.basket },
     { id: 'ledger', label: '가계부', icon: ICON.receipt },
@@ -665,46 +688,164 @@
     }).join('');
   }
 
-  /* ── 주간 식단 ── */
-  function viewMeals() {
-    var m = metrics();
-    var todayStr = ymd(new Date());
-    var pct = m.weekMeals ? Math.round((m.doneMeals / m.weekMeals) * 100) : 0;
-    var h = '<section class="card prog">' +
-      '<div class="prog-top"><div>' +
-        '<div class="prog-label">이번 주 식단 · ' + fmtMD(m.days[0]) + ' – ' + fmtMD(m.days[6]) + '</div>' +
-        '<div class="prog-count"><b>' + m.weekMeals + '끼</b> 중 <b class="accent">' + m.doneMeals + '끼</b> 완료</div>' +
-      '</div><div class="today-badge">오늘 ' + dateKo(new Date()) + '</div></div>' +
-      '<div class="bar"><span style="width:' + pct + '%"></span></div>' +
-    '</section>';
-
-    m.days.forEach(function (d) {
-      var ds = ymd(d);
-      var isToday = ds === todayStr;
-      var meals = state.meals.filter(function (x) { return x.date === ds; })
-        .sort(function (a, b) { return SLOTS.indexOf(a.slot) - SLOTS.indexOf(b.slot); });
-      var done = meals.filter(function (x) { return x.done; }).length;
-      h += '<section class="card day' + (isToday ? ' today' : '') + '">' +
-        '<div class="day-hd">' +
-          '<div class="day-name">' + DOW[d.getDay()] + ' <span class="day-date">' + fmtMD(d) + '</span>' +
-            (isToday ? '<span class="pill-today">오늘</span>' : '') + '</div>' +
-          '<div class="day-prog">' + done + '/' + meals.length + ' 완료</div>' +
-        '</div>';
-      if (meals.length) {
-        h += meals.map(function (x) {
-          return '<div class="meal' + (x.done ? ' done' : '') + '">' +
-            '<button type="button" class="check" data-act="meal:toggle" data-id="' + x.id + '" aria-label="' + x.slot + ' 완료 표시" aria-pressed="' + x.done + '">' + ICON.check + '</button>' +
-            '<div class="meal-body"><span class="slot">' + x.slot + '</span><div class="menu">' + esc(x.menu) + '</div></div>' +
-            '<button type="button" class="icon-btn" data-act="meal:edit" data-id="' + x.id + '" aria-label="식단 수정">' + ICON.pencil + '</button>' +
-          '</div>';
-        }).join('');
-      } else {
-        h += '<button type="button" class="day-empty" data-act="meal:add" data-date="' + ds + '">+ 끼니 추가</button>';
+  /* ── 오늘의 메뉴 (주간 식단 대체) ── */
+  var DEFAULT_DAILY_MENU = {
+    date: '2027-01-01',
+    weekday: '금',
+    note: '매일 오후 5시 30분에 우리집 식탁 최신 재고 기준으로 새로 골라 올려요.',
+    excluded_names: ['서울우유 생크림 500mL'],
+    frozen_overrides: ['[베키아에누보] 바질토마토치즈 치아바타 샌드위치(3입)'],
+    menus: [
+      {
+        slot: 1,
+        title: '우삼겹 팽이버섯 간장버터 볶음',
+        time: '12분',
+        level: '쉬움',
+        urgent_reason: '팽이버섯·깐대파 먼저 소진',
+        ingredients_owned: ['미국산 대패 우삼겹', '팽이버섯', '깐대파', '마늘', '홍게 간장', '버터', '크러시드 레드페퍼'],
+        ingredients_keywords: ['우삼겹', '팽이버섯', '깐대파', '마늘', '홍게 간장'],
+        summary: '노릇하게 구운 우삼겹 기름에 대파·마늘·팽이버섯을 센 불에 볶고 버터와 홍게 간장으로 감칠맛을 확 끌어올린 한 그릇 메뉴예요.'
+      },
+      {
+        slot: 2,
+        title: '양송이 버섯 알리오 올리오',
+        time: '15분',
+        level: '쉬움',
+        urgent_reason: '양송이버섯 300g·마늘 소진',
+        ingredients_owned: ['양송이버섯', '룸모 스파게티', '마늘', '버터', '치킨 스톡', '크러시드 레드페퍼'],
+        ingredients_keywords: ['양송이버섯', '스파게티', '마늘', '치킨 스톡'],
+        summary: '생크림 없이도 버섯 수분과 면수·버터·치킨 스톡으로 꾸덕하게 유화해서 풍미 진하게 뽑는 버섯 오일 파스타예요.'
+      },
+      {
+        slot: 3,
+        title: '뜨끈한 대파 도가니탕 & 계란말이',
+        time: '10분',
+        level: '아주 쉬움',
+        urgent_reason: '깐대파·계란 활용, 한파 맞춤',
+        ingredients_owned: ['레이먼킴 도가니탕', '깐대파', '계란', '참치액', '고시히카리 햅쌀', '김'],
+        ingredients_keywords: ['도가니탕', '깐대파', '계란'],
+        summary: '영하권 추운 날 몸 녹이기 딱 좋은 진한 도가니탕에 깐대파 듬뿍 올리고, 참치액 간한 포슬한 계란말이를 곁들인 한 상이에요.'
       }
-      h += '</section>';
+    ]
+  };
+  var dailyMenu = DEFAULT_DAILY_MENU;
+
+  function fetchDailyMenu(showMsg) {
+    fetch('./daily-menu.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); })
+      .then(function (d) {
+        if (d && Array.isArray(d.menus) && d.menus.length) {
+          dailyMenu = d;
+          if (tab === 'meals') render();
+          if (showMsg) toast('오늘의 메뉴를 새로 불러왔어요');
+        }
+      })
+      .catch(function () {
+        if (showMsg) toast('새 메뉴를 불러오지 못했어요');
+      });
+  }
+
+  function urgentItems() {
+    var excl = dailyMenu.excluded_names || [];
+    var frozen = dailyMenu.frozen_overrides || [];
+    var out = [];
+    state.items.forEach(function (it) {
+      if (it.status === 'used') return;
+      var name = String(it.name || '');
+      if (!name || excl.indexOf(name) >= 0) return;
+      if (name.indexOf('잇더핏') >= 0 || String(it.memo || '').indexOf('단백질') >= 0) return;
+      if (frozen.indexOf(name) >= 0 || it.location === '냉동' || name.indexOf('냉동') >= 0) return;
+      if (it.staple || name === '버터') return;
+      var score = 0, tag = '';
+      if (it.expiry) { score = 100; tag = '~' + shortDate(it.expiry); }
+      else if (it.cat === '채소·과일' && name.indexOf('마늘') < 0) { score = 80; tag = '신선'; }
+      else if (name.indexOf('생크림') >= 0 || name.indexOf('두부') >= 0) { score = 85; tag = '냉장'; }
+      else if (name.indexOf('계란') >= 0 || name.indexOf('등급란') >= 0) { score = 60; tag = it.memo ? String(it.memo) : '냉장'; }
+      else if (name.indexOf('마늘') >= 0) { score = 50; tag = '채소'; }
+      if (score > 0) {
+        var short = name.replace(/^\[[^\]]+\]\s*/, '').trim();
+        if (short.length > 20) short = short.slice(0, 19) + '…';
+        out.push({ id: it.id, name: name, short: short, tag: tag, score: score });
+      }
+    });
+    out.sort(function (a, b) { return (b.score - a.score) || a.short.localeCompare(b.short); });
+    return out.slice(0, 6);
+  }
+
+  function copyText(txt, okMsg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(function () {
+        toast(okMsg);
+      }).catch(function () {
+        fallbackCopy(txt, okMsg);
+      });
+    } else {
+      fallbackCopy(txt, okMsg);
+    }
+  }
+  function fallbackCopy(txt, okMsg) {
+    var ta = document.createElement('textarea');
+    ta.value = txt;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); toast(okMsg); }
+    catch (e) { toast('복사 실패 · 직접 메뉴 이름을 또리에게 말해 주세요'); }
+    document.body.removeChild(ta);
+  }
+
+  function viewMeals() {
+    var excl = dailyMenu.excluded_names || [];
+    var activeItems = state.items.filter(function (i) {
+      return i.status !== 'used' && excl.indexOf(i.name) < 0;
+    });
+    var activeNames = activeItems.map(function (i) { return String(i.name || ''); });
+    var urgent = urgentItems();
+    var dParts = String(dailyMenu.date || '').split('-');
+    var dateTxt = dParts.length === 3 ? (Number(dParts[1]) + '.' + Number(dParts[2]) + (dailyMenu.weekday ? ' (' + dailyMenu.weekday + ')' : '')) : dateKo(new Date());
+
+    var h = '<section class="card">' +
+      '<div class="dm-urgent-head">' +
+        '<span class="dm-urgent-title">먼저 먹어야 할 재료</span>' +
+        '<span class="dm-urgent-meta">보유 ' + activeItems.length + '개 기준</span>' +
+      '</div>';
+    if (urgent.length) {
+      h += '<div class="dm-chips">' + urgent.map(function (u) {
+        return '<button type="button" class="dm-chip" data-act="dmenu:used" data-id="' + esc(u.id) + '">' +
+          esc(u.short) + (u.tag ? ' <span class="tg">' + esc(u.tag) + '</span>' : '') + '</button>';
+      }).join('') + '</div>' +
+      '<p class="dm-hint">다 먹은 재료는 톡 누르면 바로 소진 처리돼요.</p>';
+    } else {
+      h += '<p class="dm-hint" style="margin-top:0">급하게 소진해야 할 신선재료가 없어요.</p>';
+    }
+    h += '</section>';
+
+    h += '<div class="dm-headrow">' +
+      '<div class="section-title">' + esc(dateTxt) + ' 추천 메뉴</div>' +
+      '<button type="button" class="dm-refresh" data-act="dmenu:refresh">↻ 새로고침</button>' +
+    '</div>';
+
+    (dailyMenu.menus || []).slice(0, 3).forEach(function (m, idx) {
+      var meta = [m.time, m.level].filter(Boolean).join(' · ');
+      var missing = (m.ingredients_keywords || []).filter(function (kw) {
+        return !activeNames.some(function (n) { return n.indexOf(kw) >= 0; });
+      });
+      h += '<section class="card' + (idx === 0 ? ' today' : '') + '">' +
+        '<div class="dm-card-top">' +
+          '<h3 class="dm-title">' + esc(m.title) + '</h3>' +
+          (meta ? '<span class="dm-badge">' + esc(meta) + '</span>' : '') +
+        '</div>' +
+        (m.urgent_reason ? '<div class="dm-reason">먼저 소진: ' + esc(m.urgent_reason) + '</div>' : '') +
+        '<p class="dm-desc">' + esc(m.summary || '') + '</p>' +
+        '<div class="dm-ing"><b>보유 재료</b> ' + esc((m.ingredients_owned || []).join(' · ')) +
+          (missing.length ? '<span class="dm-miss">재고에 안 보이는 것: ' + esc(missing.join(', ')) + '</span>' : '') +
+        '</div>' +
+        '<button type="button" class="btn" data-act="dmenu:pick" data-idx="' + idx + '">이걸로 할래 · 레시피 요청 복사</button>' +
+      '</section>';
     });
 
-    h += '<button type="button" class="btn" data-act="meal:add" data-date="' + todayStr + '">+ 식단 추가</button>';
+    h += '<p class="dm-foot">' + esc(dailyMenu.note || '매일 오후 5시 30분에 새 메뉴로 업데이트돼요.') + '<br />버튼을 누르면 레시피 요청 문구가 복사돼요. 또리 채팅에 그대로 붙여 넣어 주세요!</p>';
     return h;
   }
 
@@ -1592,6 +1733,30 @@
         }, '초기화');
         break;
 
+      case 'dmenu:refresh':
+        fetchDailyMenu(true);
+        break;
+
+      case 'dmenu:used':
+        obj = state.items.filter(function (x) { return x.id === id; })[0];
+        if (obj) {
+          confirmSheet('"' + obj.name + '" 소진 처리할까요?', '다 드신 재료면 냉장고 재고에서 소진으로 바꿀게요.', function () {
+            obj.status = 'used';
+            save(); closeSheets(); render(); toast('소진 처리했어요');
+          }, '소진 처리');
+        }
+        break;
+
+      case 'dmenu:pick': {
+        var idx = Number(a.dataset.idx);
+        var chosen = (dailyMenu.menus || [])[idx];
+        if (chosen) {
+          var reqTxt = '오늘의 메뉴에서 [' + chosen.title + '] 골랐어! 재료 비율이랑 간, 불 조절까지 진짜 맛있는 상세 레시피 바로 올려줘';
+          copyText(reqTxt, '복사했어요! 또리 채팅에 붙여 넣어 주세요');
+        }
+        break;
+      }
+
       case 'meal:toggle':
         obj = state.meals.filter(function (x) { return x.id === id; })[0];
         if (obj) { obj.done = !obj.done; save(); render(); }
@@ -1827,6 +1992,7 @@
   state = load();
   save(true);
   render();
+  fetchDailyMenu(false);
   initAuth();
   if (firstRun) {
     setTimeout(function () {
