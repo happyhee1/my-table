@@ -1,8 +1,8 @@
 {
-  "date": "2027-01-01",
-  "weekday": "금",
-  "updatedAt": "2027-01-01T17:40:00+09:00",
-  "note": "다이어트 모드 ON · 3종 믹스(우리의 식탁 · 유튜브 · 만개의 레시피) 검증 레시피 10개를 한 번에 볼 수 있어요.",
+  "date": "2027-01-02",
+  "weekday": "토",
+  "updatedAt": "2027-01-02T17:40:00+09:00",
+  "note": "다이어트 모드 ON · 계란/팽이버섯 제외, 양송이버섯·깐대파·해산물 중심 3종 믹스 10개예요.",
   "excluded_names": [
     "서울우유 생크림 500mL"
   ],
@@ -13,355 +13,370 @@
     [
       {
         "slot": 1,
-        "title": "얼큰 고단백 닭가슴살 닭개장",
-        "time": "25분",
+        "title": "양송이 감바스 알아히요",
+        "time": "20분",
         "level": "쉬움",
-        "urgent_reason": "체감 -19℃ 한파에 딱 · 닭가슴살·깐대파 소진",
+        "urgent_reason": "양송이버섯·마늘 소진 · 주말 홈스토랑",
         "ingredients_owned": [
-          "한입 닭가슴살",
-          "깐대파",
+          "양송이버섯",
           "마늘",
-          "고춧가루",
-          "간장",
+          "올리브오일",
+          "크러시드 레드페퍼",
           "소금"
         ],
         "ingredients_keywords": [
-          "닭가슴살",
-          "깐대파",
+          "양송이버섯",
           "마늘",
-          "고춧가루"
+          "올리브오일",
+          "레드페퍼",
+          "소금"
         ],
         "to_buy": [
-          "숙주 100g",
-          "느타리버섯·양파(선택)"
+          "냉동 새우 10~15마리",
+          "바게트(선택)"
         ],
-        "summary": "기름기 적은 닭가슴살을 결대로 찢고 대파·고춧가루로 얼큰하게 끓여, 추운 날 부담 없이 단백질 채우기 딱 좋아요.",
+        "summary": "올리브오일에 편마늘·양송이버섯·크러시드 레드페퍼 향을 내고 새우를 탱글하게 익히면 주말 저녁이 바로 스페인 타파스 바예요.",
         "source_label": "우리의 식탁",
-        "source_url": "https://wtable.co.kr/recipes/xXncvZXkfK86DBaai8yMiadn"
+        "source_url": "https://wtable.co.kr/recipes/pQSTS29QBAmNALZrEJ6nNPUH"
       },
       {
         "slot": 2,
-        "title": "전자레인지 3분 팽이버섯 대파 계란밥",
-        "time": "3분",
+        "title": "10분 컷 우삼겹 간장 파스타",
+        "time": "10분",
         "level": "아주 쉬움",
-        "urgent_reason": "장보기 0개 · 팽이버섯·깐대파·계란 즉시 소진",
-        "ingredients_owned": [
-          "팽이버섯",
-          "깐대파",
-          "계란",
-          "간장",
-          "고시히카리 햅쌀",
-          "소금"
-        ],
-        "ingredients_keywords": [
-          "팽이버섯",
-          "깐대파",
-          "계란",
-          "간장"
-        ],
-        "to_buy": [],
-        "summary": "밥(반 공기)에 계란 2알·팽이버섯·대파·물 50ml·간장 1스푼 넣고 노른자 터트려 렌지 3분이면 끝나는 유행 쇼츠 한 그릇!",
-        "source_label": "유튜브",
-        "source_url": "https://www.youtube.com/watch?v=Rhs5WDShboY"
-      },
-      {
-        "slot": 3,
-        "title": "시원 칼칼 해물순두부찌개",
-        "time": "25분",
-        "level": "쉬움",
-        "urgent_reason": "해산물 취향 저격 · 저칼로리 포만감 최고",
-        "ingredients_owned": [
-          "깐대파",
-          "마늘",
-          "고춧가루",
-          "계란",
-          "소금"
-        ],
-        "ingredients_keywords": [
-          "깐대파",
-          "마늘",
-          "고춧가루",
-          "계란"
-        ],
-        "to_buy": [
-          "순두부 1팩",
-          "바지락·오징어·새우(해물믹스)"
-        ],
-        "summary": "고춧가루·마늘·대파 볶은 기름에 해물과 순두부를 몽글하게 끓여 노른자 탁 올리면 집이 바로 순두부 맛집이에요.",
-        "source_label": "우리의 식탁",
-        "source_url": "https://wtable.co.kr/recipes/Ze7SBtPfAHxzxbheM9ao54cj"
-      }
-    ],
-    [
-      {
-        "slot": 1,
-        "title": "담백한 닭가슴살 된장국",
-        "time": "15분",
-        "level": "아주 쉬움",
-        "urgent_reason": "닭가슴살·팽이버섯·된장 활용 · 속 편한 저녁",
-        "ingredients_owned": [
-          "한입 닭가슴살",
-          "팽이버섯",
-          "마늘",
-          "된장"
-        ],
-        "ingredients_keywords": [
-          "닭가슴살",
-          "팽이버섯",
-          "마늘",
-          "된장"
-        ],
-        "to_buy": [
-          "건미역(선택)"
-        ],
-        "summary": "깍둑 썬 닭가슴살과 마늘을 살짝 볶아 물 600ml·팽이버섯·된장으로 맑고 담백하게 끓인 15분 다이어트 국물이에요.",
-        "source_label": "만개의 레시피",
-        "source_url": "https://www.10000recipe.com/recipe/7081490"
-      },
-      {
-        "slot": 2,
-        "title": "이연복 초간단 새우 팽이버섯 계란덮밥",
-        "time": "15분",
-        "level": "쉬움",
-        "urgent_reason": "팽이버섯·계란·깐대파 · 중식당 퀄리티",
-        "ingredients_owned": [
-          "계란",
-          "팽이버섯",
-          "깐대파",
-          "간장",
-          "고시히카리 햅쌀",
-          "소금"
-        ],
-        "ingredients_keywords": [
-          "계란",
-          "팽이버섯",
-          "깐대파",
-          "간장"
-        ],
-        "to_buy": [
-          "냉동 새우 5~6마리",
-          "굴소스·전분(선택)"
-        ],
-        "summary": "계란 3알에 팽이버섯·대파·새우를 섞어 폭신하게 부쳐 밥 위에 얹고 감칠맛 소스를 두른 이연복 셰프 인기 레시피예요.",
-        "source_label": "유튜브",
-        "source_url": "https://www.youtube.com/watch?v=EMTMscHNDjc"
-      },
-      {
-        "slot": 3,
-        "title": "닭가슴살 장조림 (저당 밀프렙)",
-        "time": "40분",
-        "level": "쉬움",
-        "urgent_reason": "한 번 만들어 두면 며칠 든든한 단백질 반찬",
-        "ingredients_owned": [
-          "한입 닭가슴살",
-          "계란",
-          "깐대파",
-          "마늘",
-          "간장"
-        ],
-        "ingredients_keywords": [
-          "닭가슴살",
-          "계란",
-          "깐대파",
-          "마늘",
-          "간장"
-        ],
-        "to_buy": [
-          "알룰로스(선택)"
-        ],
-        "summary": "퍽퍽함 없이 결대로 찢은 닭가슴살에 삶은 계란·마늘·대파를 넣어 감칠맛 나게 졸인 다이어트 단골 밀프렙이에요.",
-        "source_label": "우리의 식탁",
-        "source_url": "https://wtable.co.kr/recipes/2nHKexeLSKYBjD48VrkoBFGs"
-      }
-    ],
-    [
-      {
-        "slot": 1,
-        "title": "다이어트 간편 마라탕 (우삼겹·도가니탕)",
-        "time": "15분",
-        "level": "아주 쉬움",
-        "urgent_reason": "사골 대신 보유 중인 도가니탕 + 우삼겹 활용!",
+        "urgent_reason": "장보기 0개 · 우삼겹·스파게티·깐대파 즉시 활용",
         "ingredients_owned": [
           "미국산 대패 우삼겹",
-          "레이먼킴 도가니탕",
-          "고춧가루",
+          "룸모 스파게티",
+          "깐대파",
           "마늘",
-          "올리브오일"
+          "간장",
+          "올리브오일",
+          "소금"
         ],
         "ingredients_keywords": [
           "우삼겹",
-          "도가니탕",
-          "고춧가루",
-          "마늘"
-        ],
-        "to_buy": [
-          "컵누들 마라탕맛",
-          "목이버섯(선택)"
-        ],
-        "summary": "올리브오일에 고춧가루 살짝 볶고 도가니탕을 부은 뒤 컵누들 마라탕 스프·우삼겹만 넣고 끓이면 가벼운 홈 마라탕 완성!",
-        "source_label": "만개의 레시피",
-        "source_url": "https://www.10000recipe.com/recipe/7083639"
-      },
-      {
-        "slot": 2,
-        "title": "여경래·박은영 심플 오징어볶음",
-        "time": "15분",
-        "level": "쉬움",
-        "urgent_reason": "저지방 고단백 오징어 · 데쳐서 물기 0",
-        "ingredients_owned": [
+          "스파게티",
           "깐대파",
           "마늘",
-          "고춧가루",
           "간장"
         ],
-        "ingredients_keywords": [
-          "깐대파",
-          "마늘",
-          "고춧가루",
-          "간장"
-        ],
-        "to_buy": [
-          "손질 오징어 1마리",
-          "양파(선택)"
-        ],
-        "summary": "파·마늘 기름에 손질 오징어와 고춧가루 양념을 센 불에 훅 볶아내는 박은영 셰프의 깔끔한 오징어볶음이에요.",
+        "to_buy": [],
+        "summary": "우삼겹 기름을 키친타월로 반쯤 닦아내고 마늘·대파 향과 간장·면수로 10분 만에 코팅해 가볍고 감칠맛 넘치게 즐겨요.",
         "source_label": "유튜브",
-        "source_url": "https://www.youtube.com/watch?v=HCOBHS12YXM"
+        "source_url": "https://www.youtube.com/watch?v=gxiCiHM369E"
       },
       {
         "slot": 3,
-        "title": "참치 미역국 (참치액 감칠맛)",
+        "title": "담백한 닭살 양송이버섯 볶음",
         "time": "20분",
-        "level": "아주 쉬움",
-        "urgent_reason": "참치캔·참치액 진 조합 · 저칼로리 포만감",
+        "level": "쉬움",
+        "urgent_reason": "양송이버섯·닭가슴살·깐대파 동시 소진",
         "ingredients_owned": [
-          "참치캔",
-          "참치액",
-          "간장",
-          "마늘"
+          "한입 닭가슴살",
+          "양송이버섯",
+          "깐대파",
+          "마늘",
+          "소금",
+          "올리브오일"
         ],
         "ingredients_keywords": [
-          "참치캔",
-          "참치액",
-          "간장",
+          "닭가슴살",
+          "양송이버섯",
+          "깐대파",
+          "마늘",
+          "소금"
+        ],
+        "to_buy": [
+          "굴소스·양파(선택)"
+        ],
+        "summary": "담백한 한입 닭가슴살과 양송이버섯·대파를 센 불에 물기 없이 휘리릭 볶아내, 죄책감 없이 배부른 고단백 한 접시예요.",
+        "source_label": "만개의 레시피",
+        "source_url": "https://www.10000recipe.com/recipe/6888253"
+      }
+    ],
+    [
+      {
+        "slot": 1,
+        "title": "동죽(바지락) 오일 파스타",
+        "time": "20분",
+        "level": "쉬움",
+        "urgent_reason": "주말 해산물 특식 · 스파게티·마늘·레드페퍼 보유",
+        "ingredients_owned": [
+          "룸모 스파게티",
+          "마늘",
+          "올리브오일",
+          "크러시드 레드페퍼",
+          "소금"
+        ],
+        "ingredients_keywords": [
+          "스파게티",
+          "마늘",
+          "올리브오일",
+          "레드페퍼"
+        ],
+        "to_buy": [
+          "동죽 또는 바지락 300~600g",
+          "화이트와인·청주(선택)"
+        ],
+        "summary": "시원한 조개 육수가 면에 쏙 배어드는 깔끔한 오일 파스타! 크러시드 레드페퍼로 칼칼함까지 챙겨 느끼함 없이 먹기 좋아요.",
+        "source_label": "우리의 식탁",
+        "source_url": "https://wtable.co.kr/recipes/ojz3jTHRJK8nxW9bRrb7mE1b"
+      },
+      {
+        "slot": 2,
+        "title": "기름 0방울 닭가슴살 양송이 야채볶음밥",
+        "time": "15분",
+        "level": "아주 쉬움",
+        "urgent_reason": "물 120ml로 찌듯 볶는 진짜 다이어트 한 그릇",
+        "ingredients_owned": [
+          "한입 닭가슴살",
+          "양송이버섯",
+          "깐대파",
+          "마늘",
+          "고시히카리 햅쌀"
+        ],
+        "ingredients_keywords": [
+          "닭가슴살",
+          "양송이버섯",
+          "깐대파",
+          "마늘",
+          "햅쌀"
+        ],
+        "to_buy": [
+          "양파·파프리카(선택)"
+        ],
+        "summary": "기름 대신 물 120ml를 부어 양송이·대파·마늘·닭가슴살을 촉촉하게 익히고 밥 반 공기와 수분 날려 볶아내요.",
+        "source_label": "만개의 레시피",
+        "source_url": "https://www.10000recipe.com/recipe/6958217"
+      },
+      {
+        "slot": 3,
+        "title": "얼큰 우삼겹 된장 술밥",
+        "time": "15분",
+        "level": "쉬움",
+        "urgent_reason": "추운 토요일 밤 뜨끈한 국물 · 냉동 청양고추 활용",
+        "ingredients_owned": [
+          "미국산 대패 우삼겹",
+          "된장",
+          "고춧가루",
+          "다시다 쇠고기",
+          "깐대파",
+          "마늘",
+          "고시히카리 햅쌀"
+        ],
+        "ingredients_keywords": [
+          "우삼겹",
+          "된장",
+          "고춧가루",
+          "다시다",
+          "깐대파",
           "마늘"
         ],
         "to_buy": [
-          "건미역 1봉"
+          "두부 1/2모(선택)"
         ],
-        "summary": "불린 미역에 참치액 2큰술·국간장·다진 마늘로 깊게 끓이고 기름 뺀 참치를 마지막 5분에 넣어 깔끔하게 마무리해요.",
-        "source_label": "만개의 레시피",
-        "source_url": "https://www.10000recipe.com/recipe/7047999"
-      },
+        "summary": "우삼겹에 고춧가루 1·된장 1스푼 달달 볶아 밥·물 400ml·다시다 반 스푼·청양고추로 10분 끓이는 고깃집 스타일 된장 술밥이에요.",
+        "source_label": "유튜브",
+        "source_url": "https://www.youtube.com/watch?v=PSn0PYZbSl8"
+      }
+    ],
+    [
       {
-        "slot": 4,
-        "title": "나폴리풍 해산물 리소토 (주말 특식)",
-        "time": "30분",
-        "level": "보통",
-        "urgent_reason": "쌀·올리브오일·마늘 + 해물믹스로 홈스토랑",
+        "slot": 1,
+        "title": "하와이안 연어 포케 덮밥",
+        "time": "25분",
+        "level": "쉬움",
+        "urgent_reason": "불 없이 뚝딱 · 주말 다이어트 이색 해산물",
         "ingredients_owned": [
           "고시히카리 햅쌀",
+          "간장",
           "마늘",
-          "올리브오일",
-          "버터",
           "소금"
         ],
         "ingredients_keywords": [
           "햅쌀",
+          "간장",
           "마늘",
-          "올리브오일",
           "소금"
         ],
         "to_buy": [
-          "냉동 해물믹스",
-          "방울토마토 5개"
+          "생연어 150g",
+          "아보카도·오이(선택)"
         ],
-        "summary": "올리브오일에 마늘·불린 쌀·해물을 볶아 자작하게 졸여내는 이재훈 셰프의 해산물 리소토예요. 버터는 반 스푼만 향내기!",
+        "summary": "큐브로 썬 연어에 간장·다진 마늘 밑간을 해 밥 반 공기와 아삭한 채소 위에 올리면 상큼한 하와이안 포케 한 그릇이에요.",
         "source_label": "우리의 식탁",
-        "source_url": "https://wtable.co.kr/recipes/QraCs35KHhHsxB5R7zCW7MYe"
+        "source_url": "https://wtable.co.kr/recipes/nUEmCwTDy9ao1aXaJeerYUwA"
+      },
+      {
+        "slot": 2,
+        "title": "원팬 매콤 새우 알리오올리오",
+        "time": "20분",
+        "level": "쉬움",
+        "urgent_reason": "냄비 설거지 0 · 참치액/치킨스톡 감칠맛",
+        "ingredients_owned": [
+          "룸모 스파게티",
+          "올리브오일",
+          "마늘",
+          "크러시드 레드페퍼",
+          "참치액 진",
+          "치킨 스톡",
+          "소금"
+        ],
+        "ingredients_keywords": [
+          "스파게티",
+          "올리브오일",
+          "마늘",
+          "레드페퍼",
+          "참치액",
+          "치킨 스톡"
+        ],
+        "to_buy": [
+          "냉동 새우 6~7마리"
+        ],
+        "summary": "면 따로 안 삶고 팬 하나에 물 550ml·참치액 1스푼·새우·마늘·레드페퍼로 졸여내는 초간단 매콤 오일 파스타예요.",
+        "source_label": "만개의 레시피",
+        "source_url": "https://www.10000recipe.com/recipe/7059437"
+      },
+      {
+        "slot": 3,
+        "title": "미역 오징어 초무침 샐러드",
+        "time": "20분",
+        "level": "쉬움",
+        "urgent_reason": "초고추장 활용 · 저칼로리 쫄깃 해산물 샐러드",
+        "ingredients_owned": [
+          "초고추장",
+          "고춧가루",
+          "소금"
+        ],
+        "ingredients_keywords": [
+          "초고추장",
+          "고춧가루",
+          "소금"
+        ],
+        "to_buy": [
+          "오징어 1마리",
+          "물미역(또는 건미역)",
+          "오이(선택)"
+        ],
+        "summary": "데친 오징어와 미역을 새콤달콤 초고추장 드레싱에 가볍게 버무려 저녁 야식 대신 산뜻하게 즐기기 딱 좋아요.",
+        "source_label": "우리의 식탁",
+        "source_url": "https://wtable.co.kr/recipes/RbfroS3xkDY5F266ZiPTqGfi"
+      },
+      {
+        "slot": 4,
+        "title": "얼큰 오징어 뭇국",
+        "time": "30분",
+        "level": "쉬움",
+        "urgent_reason": "깐대파·고춧가루·참치액·냉동 청양고추 조합",
+        "ingredients_owned": [
+          "깐대파",
+          "고춧가루",
+          "참치액 진",
+          "간장",
+          "마늘",
+          "소금"
+        ],
+        "ingredients_keywords": [
+          "깐대파",
+          "고춧가루",
+          "참치액",
+          "간장",
+          "마늘"
+        ],
+        "to_buy": [
+          "오징어 1~2마리",
+          "무 1/4개"
+        ],
+        "summary": "무와 고춧가루·참치액으로 시원하게 우려낸 국물에 쫄깃한 오징어와 청양고추를 넣어 속이 확 풀리는 주말 국물 요리예요.",
+        "source_label": "우리의 식탁",
+        "source_url": "https://wtable.co.kr/recipes/bpPXeJtTHWraDkouxwaWpVHy"
       }
     ]
   ],
   "menus": [
     {
       "slot": 1,
-      "title": "얼큰 고단백 닭가슴살 닭개장",
-      "time": "25분",
+      "title": "양송이 감바스 알아히요",
+      "time": "20분",
       "level": "쉬움",
-      "urgent_reason": "체감 -19℃ 한파에 딱 · 닭가슴살·깐대파 소진",
+      "urgent_reason": "양송이버섯·마늘 소진 · 주말 홈스토랑",
       "ingredients_owned": [
-        "한입 닭가슴살",
-        "깐대파",
+        "양송이버섯",
         "마늘",
-        "고춧가루",
-        "간장",
+        "올리브오일",
+        "크러시드 레드페퍼",
         "소금"
       ],
       "ingredients_keywords": [
-        "닭가슴살",
-        "깐대파",
+        "양송이버섯",
         "마늘",
-        "고춧가루"
+        "올리브오일",
+        "레드페퍼",
+        "소금"
       ],
       "to_buy": [
-        "숙주 100g",
-        "느타리버섯·양파(선택)"
+        "냉동 새우 10~15마리",
+        "바게트(선택)"
       ],
-      "summary": "기름기 적은 닭가슴살을 결대로 찢고 대파·고춧가루로 얼큰하게 끓여, 추운 날 부담 없이 단백질 채우기 딱 좋아요.",
+      "summary": "올리브오일에 편마늘·양송이버섯·크러시드 레드페퍼 향을 내고 새우를 탱글하게 익히면 주말 저녁이 바로 스페인 타파스 바예요.",
       "source_label": "우리의 식탁",
-      "source_url": "https://wtable.co.kr/recipes/xXncvZXkfK86DBaai8yMiadn"
+      "source_url": "https://wtable.co.kr/recipes/pQSTS29QBAmNALZrEJ6nNPUH"
     },
     {
       "slot": 2,
-      "title": "전자레인지 3분 팽이버섯 대파 계란밥",
-      "time": "3분",
+      "title": "10분 컷 우삼겹 간장 파스타",
+      "time": "10분",
       "level": "아주 쉬움",
-      "urgent_reason": "장보기 0개 · 팽이버섯·깐대파·계란 즉시 소진",
+      "urgent_reason": "장보기 0개 · 우삼겹·스파게티·깐대파 즉시 활용",
       "ingredients_owned": [
-        "팽이버섯",
+        "미국산 대패 우삼겹",
+        "룸모 스파게티",
         "깐대파",
-        "계란",
+        "마늘",
         "간장",
-        "고시히카리 햅쌀",
+        "올리브오일",
         "소금"
       ],
       "ingredients_keywords": [
-        "팽이버섯",
+        "우삼겹",
+        "스파게티",
         "깐대파",
-        "계란",
+        "마늘",
         "간장"
       ],
       "to_buy": [],
-      "summary": "밥(반 공기)에 계란 2알·팽이버섯·대파·물 50ml·간장 1스푼 넣고 노른자 터트려 렌지 3분이면 끝나는 유행 쇼츠 한 그릇!",
+      "summary": "우삼겹 기름을 키친타월로 반쯤 닦아내고 마늘·대파 향과 간장·면수로 10분 만에 코팅해 가볍고 감칠맛 넘치게 즐겨요.",
       "source_label": "유튜브",
-      "source_url": "https://www.youtube.com/watch?v=Rhs5WDShboY"
+      "source_url": "https://www.youtube.com/watch?v=gxiCiHM369E"
     },
     {
       "slot": 3,
-      "title": "시원 칼칼 해물순두부찌개",
-      "time": "25분",
+      "title": "담백한 닭살 양송이버섯 볶음",
+      "time": "20분",
       "level": "쉬움",
-      "urgent_reason": "해산물 취향 저격 · 저칼로리 포만감 최고",
+      "urgent_reason": "양송이버섯·닭가슴살·깐대파 동시 소진",
       "ingredients_owned": [
+        "한입 닭가슴살",
+        "양송이버섯",
         "깐대파",
         "마늘",
-        "고춧가루",
-        "계란",
-        "소금"
+        "소금",
+        "올리브오일"
       ],
       "ingredients_keywords": [
+        "닭가슴살",
+        "양송이버섯",
         "깐대파",
         "마늘",
-        "고춧가루",
-        "계란"
+        "소금"
       ],
       "to_buy": [
-        "순두부 1팩",
-        "바지락·오징어·새우(해물믹스)"
+        "굴소스·양파(선택)"
       ],
-      "summary": "고춧가루·마늘·대파 볶은 기름에 해물과 순두부를 몽글하게 끓여 노른자 탁 올리면 집이 바로 순두부 맛집이에요.",
-      "source_label": "우리의 식탁",
-      "source_url": "https://wtable.co.kr/recipes/Ze7SBtPfAHxzxbheM9ao54cj"
+      "summary": "담백한 한입 닭가슴살과 양송이버섯·대파를 센 불에 물기 없이 휘리릭 볶아내, 죄책감 없이 배부른 고단백 한 접시예요.",
+      "source_label": "만개의 레시피",
+      "source_url": "https://www.10000recipe.com/recipe/6888253"
     }
   ]
 }
